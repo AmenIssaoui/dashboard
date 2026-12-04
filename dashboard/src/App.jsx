@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import Sidebar from "./Sidebar.jsx";
 import TobBar from "./TobBar.jsx";
 import Centre from "./centre.jsx";
 import Sensors from "./Sensors.jsx";  
@@ -43,9 +42,8 @@ export default function App() {
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
         >
           {/* Animate the dashboard and wrap its shared navigation and header. */}
-          <Sidebar page={page} setPage={setPage} t={t} />
           <div className="main">
-            <TobBar page={page} t={t} />
+            <TobBar page={page} setPage={setPage} t={t} />
             {/* Render only the content for the selected page. */}
             {page === "overview" && <Centre t={t} />}
             {page === "sensors" && <Sensors t={t} />}
