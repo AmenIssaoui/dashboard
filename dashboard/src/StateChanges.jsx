@@ -2,15 +2,22 @@ import { useEffect, useState } from "react";
 import { translateCause, translateExplanation } from "./translations.js";
 
 const ICON = { trusted: "●", suspicious: "▲", quarantined: "■" };
+const FILTERS = ["all", "trusted", "suspicious", "quarantined"];
 
 function StateChip({ state, t }) {
   // Pair the state label with its matching symbol and CSS color.
-  return <span className={"chip " + state}>{ICON[state]} {t(state)}</span>;
+  return (
+    <span className={`chip ${state}`}>
+      <span className="chip-icon" aria-hidden="true">{ICON[state]}</span>
+      <span>{t(state)}</span>
+    </span>
+  );
 }
 
 export default function StateChanges({ t }) {
-  // Store the combined history rows and any loading error.
+  // Store the combined history rows, active filter, and any loading error.
   const [changes, setChanges] = useState([]);
+  const [filter, setFilter] = useState("all");
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -44,37 +51,73 @@ export default function StateChanges({ t }) {
 
   if (error) return <p>{t("loadChangesError", { error })}</p>;
 
-  // Render the most recent ten transitions while keeping the total count visible.
+  const filtered = filter === "all" ? changes : changes.filter((d) => d.state === filter);
+  const visible = filtered.slice(0, 10);
+
   return (
-    <section className="card panel">
-      <h2>{t("latestStateChanges")}</h2>
+    <section className="card panel eq-appear" style={{ "--appear-delay": "400ms" }}>
+      <div className="panel-header">
+        <div>
+          <h2>{t("latestStateChanges")}</h2>
+          <p className="panel-subtitle">
+            {t("changesSummary", { shown: visible.length, total: filtered.length })}
+          </p>
+        </div>
+
+        <div className="panel-filters" role="group" aria-label={t("latestStateChanges")}>
+          {FILTERS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={`filter-pill ${key !== "all" ? `tone-${key}` : ""} ${filter === key ? "is-active" : ""}`}
+              onClick={() => setFilter(key)}
+            >
+              {t(key)}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="scroll">
-        <table>
+        <table className="data-table">
           <thead>
-            <tr style={{ textAlign: "center" }}>
-              <th style={{ width: "150px" }}>{t("timeUtc")}</th>
-              <th>{t("sensor")}</th>
-              <th style={{ width: "300px" }}>{t("change")}</th>
-              <th style={{ width: "150px" }}>{t("cause")}</th>
-              <th>{t("explanation")}</th>
+            <tr>
+              <th className="col-time">{t("timeUtc")}</th>
+              <th className="col-sensor">{t("sensor")}</th>
+              <th className="col-change">{t("change")}</th>
+              <th className="col-cause">{t("cause")}</th>
+              <th className="col-explanation">{t("explanation")}</th>
             </tr>
           </thead>
           <tbody>
-            {changes.slice(0, 10).map((d) => (
-              <tr key={d.sensor_id + d.ts}>
-                <td>{d.ts.slice(0, 16).replace("T", " ")}</td>
-                <td>{d.sensor_id}</td>
-                <td style={{ width: "300px", textAlign: "center" }}>
-                  <StateChip state={d.previous_state} t={t} /> → <StateChip state={d.state} t={t} />
+            {visible.map((d, idx) => (
+              <tr
+                key={`${filter}-${d.sensor_id}-${d.ts}`}
+                className="eq-appear-row"
+                style={{ "--appear-delay": `${filter === "all" ? 460 + idx * 40 : idx * 35}ms` }}
+              >
+                <td className="col-time">{d.ts.slice(0, 16).replace("T", " ")}</td>
+                <td className="col-sensor">
+                  <span className="sensor-id">{d.sensor_id}</span>
                 </td>
-                <td style={{ textAlign: "center" }}>{translateCause(d.cause, t)}</td>
-                <td>{translateExplanation(d.explanation, t)}</td>
+                <td className="col-change">
+                  <span className="change-flow">
+                    <StateChip state={d.previous_state} t={t} />
+                    <span className="change-arrow" aria-hidden="true">→</span>
+                    <StateChip state={d.state} t={t} />
+                  </span>
+                </td>
+                <td className="col-cause">
+                  <span className={`cause-pill ${d.cause || "none"}`}>
+                    {translateCause(d.cause, t)}
+                  </span>
+                </td>
+                <td className="col-explanation">{translateExplanation(d.explanation, t)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="muted">{t("changesSummary", { shown: Math.min(10, changes.length), total: changes.length })}</p>
     </section>
   );
 }

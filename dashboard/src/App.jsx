@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import TobBar from "./TobBar.jsx";
+import Topbar from "./Topbar.jsx";
 import Centre from "./centre.jsx";
 import Sensors from "./Sensors.jsx";  
 import Home from "./Home.jsx";
@@ -37,13 +37,13 @@ export default function App() {
           key="dashboard"
           className="app"
           data-theme={theme}
-          initial={{ opacity: 0, y: 22, filter: "blur(10px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         >
           {/* Animate the dashboard and wrap its shared navigation and header. */}
           <div className="main">
-            <TobBar page={page} setPage={setPage} t={t} />
+            <Topbar page={page} setPage={setPage} t={t} />
             {/* Render only the content for the selected page. */}
             {page === "overview" && <Centre t={t} />}
             {page === "sensors" && <Sensors t={t} />}
