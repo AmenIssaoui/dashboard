@@ -10,6 +10,7 @@ import { getTranslation } from "./translations.js";
 export default function App() {
   // The landing screen is shown first; navigation updates this value to switch views.
   const [page, setPage] = useState("home");
+  const [selectedSensorId, setSelectedSensorId] = useState(null);
   const [theme, setTheme] = useState(() => {
     const savedTheme = window.localStorage.getItem("sensora-theme");
     return savedTheme === "light" ? "light" : "dark";
@@ -27,6 +28,11 @@ export default function App() {
     document.documentElement.lang = language;
   }, [theme, language]);
 
+  const handlePageChange = (nextPage) => {
+    setPage(nextPage);
+    if (nextPage !== "sensors") setSelectedSensorId(null);
+  };
+
   // AnimatePresence waits for the current screen to exit before showing the next.
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -43,10 +49,16 @@ export default function App() {
         >
           {/* Animate the dashboard and wrap its shared navigation and header. */}
           <div className="main">
-            <Topbar page={page} setPage={setPage} t={t} />
+            <Topbar page={page} setPage={handlePageChange} t={t} />
             {/* Render only the content for the selected page. */}
             {page === "overview" && <Centre t={t} />}
-            {page === "sensors" && <Sensors t={t} />}
+            {page === "sensors" && (
+              <Sensors
+                t={t}
+                sensorId={selectedSensorId}
+                onSensorClick={setSelectedSensorId}
+              />
+            )}
             {page === "settings" && (
               <Settings
                 theme={theme}

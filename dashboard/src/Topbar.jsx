@@ -29,6 +29,7 @@ function LogoWordmark({ className }) {
 export default function Topbar({ page, setPage, t }) {
   const [settled, setSettled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const centerLinks = [
     { label: t("overview"), name: "overview" },
@@ -43,6 +44,13 @@ export default function Topbar({ page, setPage, t }) {
   useEffect(() => {
     const id = window.requestAnimationFrame(() => setSettled(true));
     return () => window.cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -81,7 +89,11 @@ export default function Topbar({ page, setPage, t }) {
 
   return (
     <>
-      <header className={`eq-header ${menuOpen ? "is-menu-open" : ""}`}>
+      <header
+        className={`eq-header ${menuOpen ? "is-menu-open" : ""} ${
+          scrolled ? "is-scrolled" : ""
+        }`}
+      >
         {/* Desktop Topbar */}
         <div className="eq-container eq-desktop-bar">
           <a
